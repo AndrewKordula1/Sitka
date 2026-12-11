@@ -1,0 +1,14 @@
+<ContentDialog
+    x:Class="Sitka.Dialogs.AboutDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="About Sitka"
+    CloseButtonText="Close">
+
+    <StackPanel Spacing="12" MinWidth="380">
+        <TextBlock Text="Sitka" FontSize="20" FontWeight="SemiBold" />
+        <TextBlock Text="Copyright (C) 2026 Andrew Kordula" />
+        <TextBlock Text="Licensed under the Apache License, Version 2.0." TextWrapping="Wrap" />
+        <TextBlock Text="A clean-room e-book reader for EPUB, MOBI, FB2, CBZ, CBR, HTML and PDF." TextWrapping="Wrap" Opacity="0.7" />
+    </StackPanel>
+</ContentDialog>

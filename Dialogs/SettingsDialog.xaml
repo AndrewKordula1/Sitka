@@ -1,0 +1,56 @@
+<ContentDialog
+    x:Class="Sitka.Dialogs.SettingsDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="Settings"
+    PrimaryButtonText="Apply"
+    CloseButtonText="Cancel"
+    PrimaryButtonClick="ContentDialog_PrimaryButtonClick">
+
+    <ScrollViewer>
+        <StackPanel Spacing="12" MinWidth="380">
+            <TextBlock Text="Font family" FontWeight="SemiBold" />
+            <ComboBox x:Name="FontFamilyComboBox" HorizontalAlignment="Stretch" />
+
+            <TextBlock Text="Font size" FontWeight="SemiBold" />
+            <Slider x:Name="FontSizeSlider" Minimum="12" Maximum="32" StepFrequency="1" />
+            <TextBlock x:Name="FontSizeValueText" Opacity="0.7" />
+
+            <TextBlock Text="Line spacing" FontWeight="SemiBold" />
+            <Slider x:Name="LineSpacingSlider" Minimum="1.2" Maximum="2.2" StepFrequency="0.1" />
+            <TextBlock x:Name="LineSpacingValueText" Opacity="0.7" />
+
+            <TextBlock Text="Theme" FontWeight="SemiBold" />
+            <ComboBox x:Name="ThemeComboBox" HorizontalAlignment="Stretch">
+                <ComboBoxItem Content="Light" />
+                <ComboBoxItem Content="Sepia" />
+                <ComboBoxItem Content="Dark" />
+                <ComboBoxItem Content="Invert" />
+                <ComboBoxItem Content="Nord" />
+            </ComboBox>
+
+            <TextBlock Text="Layout" FontWeight="SemiBold" />
+            <ComboBox x:Name="LayoutComboBox" HorizontalAlignment="Stretch">
+                <ComboBoxItem Content="Single page" Tag="Single" />
+                <ComboBoxItem Content="Two pages" Tag="Two" />
+                <ComboBoxItem Content="Scrolled" Tag="Scrolled" />
+            </ComboBox>
+
+            <TextBlock Text="Read aloud voice" FontWeight="SemiBold" />
+            <ComboBox x:Name="TtsVoiceComboBox" HorizontalAlignment="Stretch" />
+            <TextBlock Text="Natural voices (Aria, Guy, Jenny…) sound the most human. More can be installed free from Windows Settings → Accessibility → Narrator." Opacity="0.7" TextWrapping="Wrap" />
+
+            <CheckBox x:Name="HyphenationCheckBox" Content="Hyphenation" />
+
+            <TextBlock Text="Library folder" FontWeight="SemiBold" />
+            <Grid ColumnSpacing="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBox x:Name="LibraryFolderTextBox" PlaceholderText="Folder for downloaded books" />
+                <Button Grid.Column="1" Content="Browse" Click="BrowseButton_Click" />
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</ContentDialog>

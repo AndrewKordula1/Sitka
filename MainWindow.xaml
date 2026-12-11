@@ -1,0 +1,358 @@
+<Window
+    x:Class="Sitka.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    Title="Sitka">
+
+    <Grid x:Name="RootGrid" KeyDown="RootGrid_KeyDown">
+
+        <Grid.RowDefinitions>
+            <RowDefinition x:Name="TitleBarRow" Height="32" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Custom title bar (modern WinUI look, Mica). -->
+        <Grid x:Name="AppTitleBar" Grid.Row="0" Height="32" Background="Transparent">
+            <TextBlock Text="Sitka" VerticalAlignment="Center" Margin="12,0,0,0" FontSize="12" />
+        </Grid>
+
+        <!-- ==================== LIBRARY VIEW (default) ==================== -->
+        <Grid x:Name="LibraryView" Grid.Row="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- Toolbar -->
+            <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="8"
+                        Padding="12,8,12,8" VerticalAlignment="Center">
+                <Button x:Name="AddBookButton" Content="Add Book"
+                        Click="AddBookButton_Click"
+                        ToolTipService.ToolTip="Add a book to the library (Ctrl+O)" />
+                <Button x:Name="OpdsButton" Content="OPDS Catalog"
+                        Click="OpdsButton_Click"
+                        ToolTipService.ToolTip="Browse a public OPDS catalog" />
+                <Button x:Name="LibrarySettingsButton" Content="Settings"
+                        Click="LibrarySettingsButton_Click"
+                        ToolTipService.ToolTip="Reading settings" />
+                <Button x:Name="AboutButton" Content="About"
+                        Click="AboutButton_Click"
+                        ToolTipService.ToolTip="About Sitka" />
+                <Button x:Name="RemoveBookButton" Content="Remove"
+                        Click="RemoveBookButton_Click" IsEnabled="False"
+                        ToolTipService.ToolTip="Remove the selected book from the library (the file is kept)" />
+                <TextBox x:Name="LibrarySearchBox" Width="220"
+                         PlaceholderText="Search title or author…"
+                         TextChanged="LibrarySearchBox_TextChanged" />
+                <ComboBox x:Name="SortComboBox" Width="160"
+                          SelectionChanged="SortComboBox_SelectionChanged"
+                          ToolTipService.ToolTip="Sort the library">
+                    <ComboBoxItem Content="Title" IsSelected="True" />
+                    <ComboBoxItem Content="Author" />
+                    <ComboBoxItem Content="Recently opened" />
+                    <ComboBoxItem Content="Progress" />
+                </ComboBox>
+            </StackPanel>
+
+            <!-- Book grid -->
+            <GridView x:Name="BooksGridView" Grid.Row="1" Padding="12,0,12,12"
+                      SelectionMode="Single"
+                      IsItemClickEnabled="True"
+                      ItemClick="BooksGridView_ItemClick"
+                      RightTapped="BooksGridView_RightTapped"
+                      SelectionChanged="BooksGridView_SelectionChanged">
+                <GridView.ItemTemplate>
+                    <DataTemplate>
+                        <Grid Width="150" Padding="4">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="200" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <!-- Placeholder shown when there is no cover image. -->
+                            <Border Grid.Row="0" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                    BorderThickness="1" CornerRadius="4">
+                                <TextBlock Text="No cover" FontSize="13" Opacity="0.6"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <Image Grid.Row="0" Source="{Binding CoverImage}"
+                                   Stretch="UniformToFill" />
+                            <TextBlock Grid.Row="1" Text="{Binding Title}" FontSize="14"
+                                       FontWeight="SemiBold" TextWrapping="Wrap" MaxLines="2"
+                                       Margin="0,6,0,0" />
+                            <TextBlock Grid.Row="2" Text="{Binding AuthorsText}" FontSize="12"
+                                       Opacity="0.7" TextWrapping="Wrap" MaxLines="1"
+                                       Margin="0,2,0,0" />
+                            <ProgressBar Grid.Row="3" Value="{Binding Progress}" Maximum="1"
+                                         Margin="0,6,0,0" />
+                            <TextBlock Grid.Row="4" Text="{Binding ProgressText}" FontSize="11"
+                                       Opacity="0.7" Margin="0,2,0,0" />
+                        </Grid>
+                    </DataTemplate>
+                </GridView.ItemTemplate>
+            </GridView>
+
+            <!-- Empty state -->
+            <TextBlock x:Name="LibraryEmptyState" Grid.Row="1"
+                       Text="Add a book to get started"
+                       FontSize="16" Opacity="0.7"
+                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                       Visibility="Collapsed" />
+
+            <TextBlock x:Name="LibraryStatusText" Grid.Row="2" Margin="12,0,12,12"
+                       FontSize="13" Opacity="0.8" TextWrapping="Wrap" />
+        </Grid>
+
+        <!-- ==================== READER VIEW (hidden until a book is open) ==================== -->
+        <Grid x:Name="ReaderView" Grid.Row="1" Visibility="Collapsed">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition x:Name="TocColumn" Width="260" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Table of contents (collapsible left pane) -->
+            <Grid x:Name="TocPane" Grid.Column="0" BorderThickness="0,0,1,0"
+                  BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <Grid Grid.Row="0" Padding="12,8,8,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Contents" FontSize="15" FontWeight="SemiBold"
+                               VerticalAlignment="Center" />
+                    <Button Grid.Column="1" Content="✕" Click="TocCloseButton_Click"
+                            ToolTipService.ToolTip="Hide contents" />
+                </Grid>
+                <ListView x:Name="TocListView" Grid.Row="1" SelectionMode="Single"
+                          IsItemClickEnabled="True"
+                          ItemClick="TocListView_ItemClick">
+                    <ListView.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Title}" Margin="{Binding Indent}"
+                                       TextWrapping="Wrap" FontSize="14" Padding="0,3" />
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                </ListView>
+            </Grid>
+
+            <!-- Reader column -->
+            <Grid Grid.Column="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!-- Toolbar row 1: navigation + book actions -->
+                <StackPanel x:Name="ReaderToolbarRow1" Grid.Row="0" Orientation="Horizontal" Spacing="8"
+                            Padding="12,8,12,4" VerticalAlignment="Center">
+                    <Button x:Name="BackToLibraryButton" Content="← Library"
+                            Click="BackToLibraryButton_Click"
+                            ToolTipService.ToolTip="Back to the library" />
+                    <Button x:Name="TocToggleButton" Content="Contents"
+                            Click="TocToggleButton_Click"
+                            ToolTipService.ToolTip="Show or hide the table of contents" />
+                    <Button x:Name="PrevPageButton" Click="PrevPageButton_Click"
+                            ToolTipService.ToolTip="Previous page (Left arrow)">
+                        <FontIcon FontFamily="Segoe MDL2 Assets" Glyph="&#xE76B;" />
+                    </Button>
+                    <Button x:Name="NextPageButton" Click="NextPageButton_Click"
+                            ToolTipService.ToolTip="Next page (Right arrow)">
+                        <FontIcon FontFamily="Segoe MDL2 Assets" Glyph="&#xE76C;" />
+                    </Button>
+                    <TextBlock x:Name="ReaderTitleText" FontSize="15" FontWeight="SemiBold"
+                               VerticalAlignment="Center" TextWrapping="NoWrap"
+                               TextTrimming="CharacterEllipsis" />
+                    <Button x:Name="MetadataButton" Content="Details"
+                            Click="MetadataButton_Click"
+                            ToolTipService.ToolTip="Book details" />
+                    <Button x:Name="BookmarksButton" Content="Bookmarks"
+                            Click="BookmarksButton_Click"
+                            ToolTipService.ToolTip="Bookmarks and notes for this book">
+                        <FlyoutBase.AttachedFlyout>
+                            <Flyout x:Name="BookmarksFlyout">
+                                <StackPanel Width="320" MaxHeight="400">
+                                    <TextBlock x:Name="BookmarksEmptyText"
+                                               Text="No bookmarks yet. Use the Bookmark button to save your place, or select text and use Highlight to add a note."
+                                               FontSize="13" Opacity="0.7" TextWrapping="Wrap"
+                                               Margin="0,0,0,8" Visibility="Collapsed" />
+                                    <ListView x:Name="BookmarksListView"
+                                              SelectionMode="Single" IsItemClickEnabled="True"
+                                              ItemClick="BookmarksListView_ItemClick">
+                                        <ListView.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid ColumnSpacing="8" Padding="0,4">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <StackPanel Grid.Column="0">
+                                                        <TextBlock Text="{Binding Label}" FontSize="14"
+                                                                   TextWrapping="Wrap" MaxLines="2" />
+                                                        <TextBlock Text="{Binding Kind}" FontSize="11"
+                                                                   Opacity="0.7" />
+                                                    </StackPanel>
+                                                    <Button Grid.Column="1" Content="✕"
+                                                            Tag="{Binding Id}" Click="BookmarkDeleteButton_Click"
+                                                            ToolTipService.ToolTip="Delete" />
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ListView.ItemTemplate>
+                                    </ListView>
+                                </StackPanel>
+                            </Flyout>
+                        </FlyoutBase.AttachedFlyout>
+                    </Button>
+                    <ToggleButton x:Name="FullscreenToggleButton" Click="FullscreenToggleButton_Click"
+                                  ToolTipService.ToolTip="Fullscreen reading (Esc to exit)">
+                        <FontIcon x:Name="FullscreenButtonIcon" FontFamily="Segoe MDL2 Assets" Glyph="&#xE740;" />
+                    </ToggleButton>
+                </StackPanel>
+
+                <!-- Toolbar row 2: find, annotate, dictionary, TTS, appearance -->
+                <StackPanel x:Name="ReaderToolbarRow2" Grid.Row="1" Orientation="Horizontal" Spacing="8"
+                            Padding="12,4,12,8" VerticalAlignment="Center">
+                    <TextBox x:Name="FindBox" Width="180" PlaceholderText="Find in book…"
+                             KeyDown="FindBox_KeyDown" />
+                    <ComboBox x:Name="FindScopeComboBox" Width="130" SelectedIndex="0"
+                              SelectionChanged="FindScopeComboBox_SelectionChanged"
+                              ToolTipService.ToolTip="Where to search">
+                        <ComboBoxItem Content="Whole book" Tag="book" />
+                        <ComboBoxItem Content="Chapter" Tag="chapter" />
+                        <ComboBoxItem Content="Current page" Tag="page" />
+                    </ComboBox>
+                    <Button x:Name="FindButton" Content="Find" Click="FindButton_Click"
+                            ToolTipService.ToolTip="Find (Enter: first match, F3: next, Shift+F3: previous)" />
+                    <Button x:Name="BookmarkButton" Content="Bookmark"
+                            Click="BookmarkButton_Click"
+                            ToolTipService.ToolTip="Bookmark the current location" />
+                    <!-- The flyout is the colour choice: picking one
+                         highlights the selection in that colour and
+                         remembers it (Add note uses it too). Same
+                         pattern as the Dictionary button below. -->
+                    <Button x:Name="HighlightButton" Content="Highlight"
+                            IsEnabled="False"
+                            ToolTipService.ToolTip="Highlight the selected text (choose a colour)">
+                        <Button.Flyout>
+                            <MenuFlyout>
+                                <MenuFlyoutItem Text="Yellow" Tag="yellow"
+                                                Click="HighlightColorItem_Click" />
+                                <MenuFlyoutItem Text="Green" Tag="green"
+                                                Click="HighlightColorItem_Click" />
+                                <MenuFlyoutItem Text="Blue" Tag="blue"
+                                                Click="HighlightColorItem_Click" />
+                                <MenuFlyoutItem Text="Pink" Tag="pink"
+                                                Click="HighlightColorItem_Click" />
+                                <MenuFlyoutItem Text="Orange" Tag="orange"
+                                                Click="HighlightColorItem_Click" />
+                            </MenuFlyout>
+                        </Button.Flyout>
+                    </Button>
+                    <Button x:Name="AddNoteButton" Content="Add note"
+                            Click="AddNoteButton_Click" IsEnabled="False"
+                            ToolTipService.ToolTip="Attach a note to the selected text" />
+                    <Button x:Name="DictionaryButton" Content="Dictionary"
+                            IsEnabled="False"
+                            ToolTipService.ToolTip="Look up the selected word">
+                        <Button.Flyout>
+                            <MenuFlyout>
+                                <MenuFlyoutItem Text="Wikipedia"
+                                                Click="DictionaryWikipedia_Click" />
+                                <MenuFlyoutItem Text="Wiktionary"
+                                                Click="DictionaryWiktionary_Click" />
+                            </MenuFlyout>
+                        </Button.Flyout>
+                    </Button>
+                    <Button x:Name="TtsPlayButton" Click="TtsPlayButton_Click"
+                            ToolTipService.ToolTip="Read the current chapter aloud">
+                        <FontIcon FontFamily="Segoe MDL2 Assets" Glyph="&#xE768;" />
+                    </Button>
+                    <Button x:Name="TtsPauseButton" Click="TtsPauseButton_Click"
+                            ToolTipService.ToolTip="Pause reading aloud">
+                        <FontIcon FontFamily="Segoe MDL2 Assets" Glyph="&#xE769;" />
+                    </Button>
+                    <Button x:Name="TtsStopButton" Click="TtsStopButton_Click"
+                            ToolTipService.ToolTip="Stop reading aloud">
+                        <FontIcon FontFamily="Segoe MDL2 Assets" Glyph="&#xE71A;" />
+                    </Button>
+                    <ComboBox x:Name="ThemeComboBox" Width="110"
+                              SelectionChanged="ThemeComboBox_SelectionChanged"
+                              ToolTipService.ToolTip="Reading theme">
+                        <ComboBoxItem Content="Light" />
+                        <ComboBoxItem Content="Sepia" />
+                        <ComboBoxItem Content="Dark" />
+                        <ComboBoxItem Content="Invert" />
+                        <ComboBoxItem Content="Nord" />
+                    </ComboBox>
+                    <ComboBox x:Name="FontFamilyComboBox" Width="170"
+                              SelectionChanged="FontFamilyComboBox_SelectionChanged"
+                              ToolTipService.ToolTip="Font — every font installed on this PC" />
+                    <TextBlock Text="Font" VerticalAlignment="Center" Opacity="0.7" />
+                    <Slider x:Name="FontSizeSlider" Width="110" Minimum="12" Maximum="32"
+                            ValueChanged="FontSizeSlider_ValueChanged"
+                            ToolTipService.ToolTip="Font size" />
+                </StackPanel>
+
+                <!-- The web reader. The WebView2 is NOT declared here: a
+                     WebView2 in the tree at startup crashes natively
+                     (CoreMessagingXP.dll, 0xc000027b) during the first
+                     layout, before its Loaded event fires. It is created
+                     on demand by GetReaderWebViewAsync when a book opens. -->
+                <Grid x:Name="ReaderWebViewHost" Grid.Row="2" />
+
+                <!-- Floating exit-fullscreen button. The toolbar (and its
+                     fullscreen toggle) is hidden in fullscreen, so this is
+                     the clickable way out. Only visible while fullscreen;
+                     it sits on top of the reader area (declared after the
+                     reader host, so it renders above it), top right, so it
+                     is always reachable. -->
+                <Button x:Name="ExitFullscreenButton" Grid.Row="2"
+                        HorizontalAlignment="Right" VerticalAlignment="Top"
+                        Margin="0,12,12,0"
+                        Visibility="Collapsed" Click="ExitFullscreenButton_Click"
+                        ToolTipService.ToolTip="Exit fullscreen (Esc)">
+                    <FontIcon FontFamily="Segoe MDL2 Assets" Glyph="&#xE73F;" />
+                </Button>
+
+                <!-- Progress -->
+                <!-- StepFrequency 0.01: with the default step of 1, SnapsTo
+                     (default StepValues) only allows 0 and 1 on a 0..1 range,
+                     so every drag landed at the beginning or the end. The
+                     37% seen mid-drag was IntermediateValue, not Value. -->
+                <Slider x:Name="ProgressSlider" Grid.Row="3" Minimum="0" Maximum="1"
+                        StepFrequency="0.01" SmallChange="0.01" LargeChange="0.1"
+                        Margin="12,4,12,0"
+                        PointerPressed="ProgressSlider_PointerPressed"
+                        PointerReleased="ProgressSlider_PointerReleased"
+                        PointerCaptureLost="ProgressSlider_PointerCaptureLost"
+                        ValueChanged="ProgressSlider_ValueChanged"
+                        ToolTipService.ToolTip="Reading progress" />
+
+                <!-- Status -->
+                <Grid x:Name="ReaderStatusBar" Grid.Row="4" Margin="12,2,12,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="ReaderStatusText" FontSize="13" Opacity="0.8"
+                               TextWrapping="Wrap" />
+                    <TextBlock x:Name="FindResultText" Grid.Column="1" FontSize="13"
+                               Opacity="0.8" Margin="12,0,0,0" />
+                </Grid>
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sitka — PDF</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; width: 100%; overflow: hidden; }
+  body { font-family: Georgia, 'Times New Roman', serif; background: #525659; color: #ffffff; }
+  body[data-theme="light"] { background: #e8e8e8; color: #1a1a1a; }
+  body[data-theme="sepia"] { background: #e6dcc3; color: #433422; }
+  body[data-theme="dark"] { background: #1a1a1a; color: #d6d6d6; }
+  body[data-theme="invert"] { background: #000000; color: #e8e8e8; }
+  body[data-theme="nord"] { background: #2e3440; color: #d8dee9; }
+  #toolbar {
+    display: flex; align-items: center; gap: 8px;
+    padding: 6px 10px; height: 40px;
+    background: rgba(0, 0, 0, 0.35);
+  }
+  body[data-theme="light"] #toolbar { background: rgba(0, 0, 0, 0.08); }
+  #toolbar button {
+    font: inherit; font-size: 14px; padding: 4px 10px; cursor: pointer;
+    border: 1px solid #888888; border-radius: 4px;
+    background: #f0f0f0; color: #1a1a1a;
+  }
+  #toolbar button:disabled { opacity: 0.45; cursor: default; }
+  #page-indicator, #zoom-level { font-size: 14px; white-space: nowrap; }
+  #pdf-container {
+    height: calc(100vh - 40px); height: calc(100dvh - 40px);
+    overflow: auto; text-align: center; padding: 12px;
+  }
+  #pdf-canvas { box-shadow: 0 2px 12px rgba(0, 0, 0, 0.4); background: #ffffff; max-width: 100%; }
+</style>
+</head>
+<body data-theme="dark">
+  <div id="toolbar">
+    <button id="prev-page" type="button" title="Previous page">&#8592; Prev</button>
+    <span id="page-indicator">Page — / —</span>
+    <button id="next-page" type="button" title="Next page">Next &#8594;</button>
+    <button id="zoom-out" type="button" title="Zoom out">−</button>
+    <span id="zoom-level">100%</span>
+    <button id="zoom-in" type="button" title="Zoom in">+</button>
+  </div>
+  <div id="pdf-container">
+    <canvas id="pdf-canvas"></canvas>
+  </div>
+  <script type="module" src="pdf.js"></script>
+</body>
+</html>

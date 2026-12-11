@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sitka</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body data-theme="light">
+  <div id="app">
+    <!-- EPUB rendition target. epub.js renders its iframe(s) inside this div. -->
+    <div id="book-container"></div>
+    <!-- Plain-HTML book target (converted MOBI / FB2 / CBZ output). Hidden
+         unless an openHtml book is loaded. -->
+    <div id="html-container" hidden></div>
+  </div>
+
+  <!-- Footnote popup: filled and positioned by reader.js when the user taps a
+       same-chapter footnote link. Hidden by default. -->
+  <div id="footnote-popup" hidden></div>
+
+  <!-- Minimal status area (used only for debugging / plain-browser testing;
+       the native C# chrome owns the real toolbar). -->
+  <div id="status" hidden></div>
+
+  <!-- Order matters: epub.js (UMD) reads the global JSZip at load time, so
+       jszip.min.js must load first. -->
+  <script src="jszip.min.js"></script>
+  <script src="epub.min.js"></script>
+  <script src="reader.js"></script>
+</body>
+</html>

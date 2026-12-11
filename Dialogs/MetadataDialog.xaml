@@ -1,0 +1,26 @@
+<ContentDialog
+    x:Class="Sitka.Dialogs.MetadataDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="Book details"
+    CloseButtonText="Close">
+
+    <ScrollViewer>
+        <StackPanel Spacing="8" MinWidth="380" MaxWidth="520">
+            <Image x:Name="CoverImage" MaxHeight="240" Stretch="Uniform"
+                   HorizontalAlignment="Left" />
+            <TextBlock x:Name="TitleText" FontSize="20" FontWeight="SemiBold"
+                       TextWrapping="Wrap" />
+            <TextBlock x:Name="AuthorsText" FontSize="15" Opacity="0.8"
+                       TextWrapping="Wrap" />
+            <TextBlock x:Name="PublisherText" FontSize="14" Opacity="0.8"
+                       TextWrapping="Wrap" />
+            <TextBlock x:Name="FormatText" FontSize="14" Opacity="0.8" />
+            <TextBlock x:Name="LanguageText" FontSize="14" Opacity="0.8" />
+            <TextBlock x:Name="SourcePathText" FontSize="12" Opacity="0.6"
+                       TextWrapping="Wrap" />
+            <TextBlock Text="Description" FontWeight="SemiBold" Margin="0,8,0,0" />
+            <TextBlock x:Name="DescriptionText" FontSize="14" TextWrapping="Wrap" />
+        </StackPanel>
+    </ScrollViewer>
+</ContentDialog>

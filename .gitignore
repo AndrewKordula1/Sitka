@@ -1,0 +1,38 @@
+# Visual Studio / .NET
+.vs/
+bin/
+obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.rsuser
+
+# Build results
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+*.binlog
+*.nupkg
+
+# NuGet
+packages/
+*.nuget.props
+*.nuget.targets
+
+# Test / coverage results
+TestResults/
+coverage*.json
+coverage*.xml
+
+# Misc
+*.log
+.DS_Store
+Thumbs.db
+
+# Installer build output
+publish/
+installer-output/
